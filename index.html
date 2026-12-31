@@ -18,8 +18,8 @@
 <div class="line"><button class="link" id="txt">＋ 导入 TXT</button><small id="count" class="grow"></small><button class="link" id="clear">清空</button></div>
 <div class="line"><label><input type="checkbox" id="punct" checked>去标点</label><label><input type="checkbox" id="space" checked>去空格</label></div></section>
 <section><h3><em>02</em>字体与笔色</h3>
-<div class="line"><select id="font"><option value="KaiTi">楷体</option><option value="STKaiti">华文楷体</option><option value="SimSun">宋体</option><option value="FangSong">仿宋</option><option value="SimHei">黑体</option><option value="Microsoft YaHei">微软雅黑</option></select><button id="add">＋ 导入字体</button></div>
-<small>字体仅在本机加载。公开或商用前请确认授权。</small><div id="notice"></div>
+<div class="line"><select id="font"><option value="MaShanZheng">马善政楷书</option><option value="LongCang">龙藏手书</option><option value="KaiTi">楷体</option><option value="STKaiti">华文楷体</option><option value="SimSun">宋体</option><option value="FangSong">仿宋</option><option value="SimHei">黑体</option><option value="Microsoft YaHei">微软雅黑</option></select><button id="add">＋ 导入字体</button></div>
+<small>内置两款开源字体。自行导入的字体仅在本机使用。</small><div id="notice"></div>
 <div class="line">字大小<input id="size" type="range" min="40" max="100" value="78"><output></output></div>
 <div class="line">描红浓度<input id="alpha" type="range" min="5" max="100" value="30"><output></output></div>
 <div class="line">范字<input type="color" id="ink" value="#292d2b">描红<input type="color" id="trace" value="#bd4335">格线<input type="color" id="rule" value="#b96e60"></div></section>
@@ -33,7 +33,27 @@
 <style id="pageStyle"></style><script>
 const $=id=>document.getElementById(id),v=id=>$(id).value,idx=id=>$(id).selectedIndex
 let p=0,total,W,H,n,s,g,rows,lines,m,topY
+
+const freeFonts={MaShanZheng:'mashanzheng',LongCang:'longcang'}
+const faces=new Map()
+function loadSelected(){
+let name=v('font'),dir=freeFonts[name]
+let need=dir&&faces.get(name)?.status!=='loaded'
+for(let id of ['pdf','png','paperPrint'])$(id).disabled=!!need
+if(!need){if($('notice').textContent.startsWith('正在加载'))$('notice').textContent='';return}
+$('notice').textContent='正在加载字体，完成后将自动刷新预览…'
+if(faces.has(name))return
+let face=new FontFace(name,'url("./fonts/'+dir+'/'+name+'-Regular.ttf")')
+faces.set(name,face)
+document.fonts.add(face)
+face.load().then(()=>{if(v('font')===name)update()}).catch(()=>{
+faces.delete(name);document.fonts.delete(face)
+if(v('font')===name){$('font').value='KaiTi';update();$('notice').textContent='开源字体加载失败，已改用本机字体。请检查网络或 fonts 文件夹。'}
+})
+}
 function update(){
+loadSelected()
+
 document.querySelectorAll('[type=range]').forEach(e=>e.nextElementSibling.value=e.value+({size:'%',alpha:'%',gap:'mm'}[e.id]||''))
 ;[W,H]=[[210,297],[148,210],[176,250]][idx('paper')]
 if($('wide').checked)[W,H]=[H,W]
