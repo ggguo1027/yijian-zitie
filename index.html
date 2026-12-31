@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一笺 · 字帖工坊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9ede9;color:#213c35;font:14px "Microsoft YaHei",sans-serif}header,.line,nav{display:flex;align-items:center;gap:10px}header{padding:15px 3%;background:#fffefa;border-bottom:1px solid #d9ded9}b{font: bold 23px KaiTi,serif;letter-spacing:2px}i{background:#af4936;color:white;font:26px KaiTi;padding:5px;border-radius:8px 4px;transform:rotate(-4deg)}small{color:#687971}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #d8dfda;background:white;border-radius:8px;padding:9px;min-width:0}button,select{cursor:pointer}button:hover{border-color:#276454;background:#edf6f1}.primary,.primary:hover{background:#18574a;color:white;padding:10px 20px}main{display:grid;grid-template-columns:338px 1fr;height:calc(100vh - 73px)}aside{background:#fffefa;overflow:auto;padding:0 23px 24px}section{padding:18px 0;border-bottom:1px solid #e2e6df}h3{margin:0 0 13px;font-size:15px}em{font:italic 16px Georgia;color:#ac503c;margin-right:9px}textarea{width:100%;resize:vertical;line-height:1.65;margin:9px 0}section .line+ .line{margin-top:11px}select,.grow,input[type=range]{flex:1}input[type=range]{accent-color:#226454;padding:0;width:90px}input[type=color]{padding:3px;width:38px;height:30px}input[type=checkbox]{accent-color:#18574a}output{width:43px;text-align:right}article{overflow:auto;background:radial-gradient(#cfd7d0 .8px,transparent 1px) 0 0/16px 16px;padding:0 4% 40px}nav{position:sticky;top:0;background:#e9ede9ed;padding:13px 0;justify-content:center}nav button{padding:5px 11px}button:disabled{opacity:.45}canvas{display:block;width:100%;max-width:660px;margin:auto;box-shadow:0 5px 22px #263c3220}#notice{color:#a34430;font-size:12px}#title{width:100%}.link{border:none;background:none;color:#236655;padding:3px} @media(max-width:750px){main{display:flex;flex-direction:column;height:auto}aside{order:2}article{padding-bottom:20px}header{flex-wrap:wrap;gap:5px}header small{display:none}b{font-size:18px}header button,.primary{padding:8px;font-size:12px}canvas{max-width:420px}nav{font-size:12px}}
+@media print{@page{margin:0}header,main{display:none}#prints canvas{max-width:none;width:100%;box-shadow:none;break-after:page}#prints canvas:last-child{break-after:auto}}
+@media screen{#prints{display:none}}
+</style>
+<header><i>笺</i><b>一笺</b><small>字帖工坊</small><span class="grow"></span><button id="png">本页 PNG</button><button id="paperPrint">打印</button><button id="pdf" class="primary">↓ 导出 PDF</button></header>
+<main><aside>
+<section><h3><em>01</em>练习内容</h3>
+<input id="title" value="千字文 · 节选" placeholder="字帖标题（可留空）">
+<textarea id="words" rows="4" placeholder="输入或粘贴文字，换行另起一行">天地玄黄宇宙洪荒
+日月盈昃辰宿列张
+寒来暑往秋收冬藏
+闰余成岁律吕调阳
+云腾致雨露结为霜
+金生丽水玉出昆冈</textarea>
+<div class="line"><button class="link" id="txt">＋ 导入 TXT</button><small id="count" class="grow"></small><button class="link" id="clear">清空</button></div>
+<div class="line"><label><input type="checkbox" id="punct" checked>去标点</label><label><input type="checkbox" id="space" checked>去空格</label></div></section>
+<section><h3><em>02</em>字体与笔色</h3>
+<div class="line"><select id="font"><option value="KaiTi">楷体</option><option value="STKaiti">华文楷体</option><option value="SimSun">宋体</option><option value="FangSong">仿宋</option><option value="SimHei">黑体</option><option value="Microsoft YaHei">微软雅黑</option></select><button id="add">＋ 导入字体</button></div>
+<small>字体仅在本机加载。公开或商用前请确认授权。</small><div id="notice"></div>
+<div class="line">字大小<input id="size" type="range" min="40" max="100" value="78"><output></output></div>
+<div class="line">描红浓度<input id="alpha" type="range" min="5" max="100" value="30"><output></output></div>
+<div class="line">范字<input type="color" id="ink" value="#292d2b">描红<input type="color" id="trace" value="#bd4335">格线<input type="color" id="rule" value="#b96e60"></div></section>
+<section><h3><em>03</em>格子与排版</h3>
+<div class="line"><select id="mode"><option>隔行描红</option><option>隔行留白</option><option>每字一行</option><option>全文范字</option><option>全文描红</option><option>空白字帖</option></select><select id="grid"><option>米字格</option><option>田字格</option><option>回宫格</option><option>方格</option><option>横线格</option><option>无格</option></select></div>
+<div class="line">每行字数<input id="cols" type="range" min="4" max="24" value="8"><output></output></div>
+<div class="line">行间距<input id="gap" type="range" min="0" max="10" value="1"><output></output></div>
+<div class="line">纸张<select id="paper"><option>A4</option><option>A5</option><option>B5 (ISO)</option></select><label><input type="checkbox" id="wide">横向</label></div></section>
+</aside><article><nav><small id="info"></small><span class="grow"></span><button id="prev">‹</button><span id="page"></span><button id="next">›</button></nav><canvas id="view"></canvas></article></main>
+<div id="prints"></div><input hidden type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"><input hidden type="file" id="textFile" accept=".txt">
+<style id="pageStyle"></style><script>
+const $=id=>document.getElementById(id),v=id=>$(id).value,idx=id=>$(id).selectedIndex
+let p=0,total,W,H,n,s,g,rows,lines,m,topY
+function update(){
+document.querySelectorAll('[type=range]').forEach(e=>e.nextElementSibling.value=e.value+({size:'%',alpha:'%',gap:'mm'}[e.id]||''))
+;[W,H]=[[210,297],[148,210],[176,250]][idx('paper')]
+if($('wide').checked)[W,H]=[H,W]
+n=+v('cols');s=(W-24)/n;g=+v('gap');m=idx('mode');topY=v('title').trim()?23:12
+rows=Math.floor((H-topY-14+g)/(s+g))
+if(m<2)rows-=rows%2
+let str=v('words')
+if($('punct').checked)str=str.replace(/\p{P}/gu,'')
+if($('space').checked)str=str.replace(/[^\S\n]/g,'')
+$('count').textContent=Array.from(str.replace(/\n/g,'')).length+' 字'
+lines=[]
+if(m!==5)for(let line of str.split('\n')){
+let a=Array.from(line)
+if(m===2){for(let c of a)lines.push([Array(n).fill(c),2]);continue}
+for(let i=0;i<Math.max(1,a.length);i+=n){
+let part=a.slice(i,i+n)
+lines.push([part,m===4?1:0])
+if(m<2)lines.push([m===0?part:[],1])
+}}
+total=Math.max(1,Math.ceil(lines.length/rows));p=Math.min(p,total-1)
+$('info').textContent=v('paper')+' · '+n+' 列 × '+rows+' 行 · '+s.toFixed(1)+' mm 格'
+$('page').textContent=(p+1)+' / '+total
+$('prev').disabled=!p;$('next').disabled=p===total-1
+$('pageStyle').textContent='@page{size:'+W+'mm '+H+'mm;margin:0}'
+draw($('view'),p,6)
+}
+function draw(c,k,d=12){
+c.width=W*d;c.height=H*d
+let a=c.getContext('2d');a.scale(d,d);a.fillStyle='white';a.fillRect(0,0,W,H)
+a.textAlign='center';a.textBaseline='middle';a.fillStyle='#283e37';a.font='bold 6px KaiTi,serif'
+a.fillText(v('title'),W/2,13,W-26)
+a.font='3px Microsoft YaHei';a.fillText('—   '+(k+1)+'   —',W/2,H-8)
+a.strokeStyle=v('rule')
+function line(x,y,X,Y){a.beginPath();a.moveTo(x,y);a.lineTo(X,Y);a.stroke()}
+let type=idx('grid')
+for(let r=0;r<rows;r++){
+let y=topY+r*(s+g),[chars,t]=lines[k*rows+r]||[[],0]
+a.lineWidth=.23
+if(type<5){line(12,y,W-12,y);line(12,y+s,W-12,y+s)}
+if(type<4)for(let j=0;j<=n;j++)line(12+j*s,y,12+j*s,y+s)
+for(let j=0;j<n;j++){
+let x=12+j*s,h=s/2
+if(type<3){
+a.save();a.globalAlpha=.65;a.lineWidth=.14;a.setLineDash([.8,.65])
+if(type<2){line(x+h,y,x+h,y+s);line(x,y+h,x+s,y+h)}
+if(type===0){line(x,y,x+s,y+s);line(x+s,y,x,y+s)}
+if(type===2)a.strokeRect(x+s*.2,y+s*.2,s*.6,s*.6)
+a.restore()}
+if(!chars[j])continue
+let red=t===1||(t===2&&j>0)
+a.fillStyle=v(red?'trace':'ink');a.globalAlpha=red?v('alpha')/100:1
+let f=s*v('size')/100
+a.font=f+'px "'+v('font')+'",KaiTi,serif'
+let metrics=a.measureText('国')
+a.fillText(chars[j],x+h,y+h+(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2,s*.98)
+a.globalAlpha=1
+}}
+return c}
+$('prev').onclick=()=>{p--;update()};$('next').onclick=()=>{p++;update()}
+$('clear').onclick=()=>{$('words').value=$('title').value='';update();$('words').focus()}
+$('add').onclick=()=>$('fontFile').click()
+$('fontFile').onchange=async function(){
+let file=this.files[0];this.value='';if(!file)return
+try{let name='local'+Date.now(),face=new FontFace(name,await file.arrayBuffer());await face.load();document.fonts.add(face)
+$('font').add(new Option(file.name,name,true,true));$('notice').textContent='字体已载入，本次打开期间有效。';update()}
+catch{$('notice').textContent='字体载入失败，请换用有效的 TTF 或 OTF 文件。'}}
+$('txt').onclick=()=>$('textFile').click()
+$('textFile').onchange=async function(){let file=this.files[0];if(!file)return;this.value='';let buf=await file.arrayBuffer();try{$('words').value=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{$('words').value=new TextDecoder('gb18030').decode(buf)}$('title').value=file.name.replace(/\.txt$/i,'');p=0;update()}
+document.querySelector('aside').oninput=()=>{p=0;update()}
+function save(blob,ext){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(v('title').trim()||'练字帖')+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+const canvas=()=>document.createElement('canvas')
+$('png').onclick=()=>draw(canvas(),p).toBlob(b=>save(b,'-'+(p+1)+'.png'))
+$('paperPrint').onclick=()=>window.print()
+onbeforeprint=()=>{let box=$('prints');box.replaceChildren();for(let i=0;i<total;i++)box.append(draw(canvas(),i,8))}
+onafterprint=()=>$('prints').replaceChildren()
+$('pdf').onclick=async function(){
+this.disabled=true;document.querySelector('aside').inert=true
+try{
+let parts=[],offset=[0],len=0,c=canvas(),w=W*72/25.4,h=H*72/25.4
+function add(x){parts.push(x);len+=x.length}
+function obj(i,x){offset[i]=len;add(i+' 0 obj\n'+x+'\nendobj\n')}
+add('%PDF-1.4\n')
+obj(1,'<< /Type /Catalog /Pages 2 0 R >>')
+obj(2,'<< /Type /Pages /Count '+total+' /Kids ['+Array.from({length:total},(_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>')
+for(let i=0;i<total;i++){
+this.textContent=(i+1)+' / '+total
+let id=3+i*3,cmd='q '+w+' 0 0 '+h+' 0 0 cm /Im Do Q'
+obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Im '+(id+2)+' 0 R >> >> /Contents '+(id+1)+' 0 R >>')
+obj(id+1,'<< /Length '+cmd.length+' >>\nstream\n'+cmd+'\nendstream')
+let b=await new Promise(resolve=>draw(c,i).toBlob(resolve,'image/jpeg',.96))
+offset[id+2]=len
+add((id+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+b.size+' >>\nstream\n')
+add(new Uint8Array(await b.arrayBuffer()));add('\nendstream\nendobj\n')
+}
+let start=len;add('xref\n0 '+offset.length+'\n0000000000 65535 f \n')
+for(let x of offset.slice(1))add(String(x).padStart(10,'0')+' 00000 n \n')
+add('trailer\n<< /Size '+offset.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF')
+save(new Blob(parts,{type:'application/pdf'}),'.pdf')
+}catch{alert('导出失败，请尝试分段导出或使用打印。')}finally{this.disabled=false;this.textContent='↓ 导出 PDF';document.querySelector('aside').inert=false}}
+
+update()
+</script></html>
